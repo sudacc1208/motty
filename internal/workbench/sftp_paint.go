@@ -240,6 +240,9 @@ func (state *State) declareSFTPPanel() {
 				// as it was, and a reconnecting session shows the control the
 				// way the terminal toolbar does: there, but waiting.
 				if session.hasServer() {
+					if !local && view.worker != nil && sudoSFTPAvailable(session, view) {
+						state.declareSFTPSudoToggle(hitSFTPPanelSudoMode, view.sudo, sftpHeaderButton)
+					}
 					headerIcon(hitSFTPDetachPanel, iconSFTPTransfer, messages.SFTPWindow.Open, session.phase != sshconn.PhaseConnected || !state.sftpManagersAvailable(), iconButtonQuiet)
 				}
 				headerIcon(hitSFTPClose, iconClose, messages.TipSFTPClose, false, iconButtonQuiet)

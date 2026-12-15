@@ -556,24 +556,6 @@ func (w *sftpWindow) paintPaneDetails(canvas *gfx.Canvas, s *sftpWindowScratch, 
 	}
 }
 
-// declareSudoToggle declares the remote pane's sudo toggle as a page control. It is
-// a two-state button: the window's click handler flips the browser's sudo mode under
-// the identity it has always had.
-func (w *sftpWindow) declareSudoToggle() ui.Box {
-	theme, m := w.owner.Theme(), w.owner.messages
-	label := m.SFTPModeToggle
-	toggle := ui.ToggleBase(w.owner.pageFlag(w.view.sudo), label).
-		Hit(hitSFTPWindowSudoMode, label).Width(64).Height(28).Shrink(0).
-		PadX(8).Gap(4).Items(ui.Center).Radius(theme.Metrics.RadiusControl).Border(1, theme.Input)
-	if w.view.sudo {
-		toggle = toggle.Background(theme.Accent).Border(1, theme.Primary)
-	}
-	toggle.Children(func() {
-		ui.Text(label).FontSize(theme.Metrics.FontSizeS).Color(theme.Foreground).Ellipsis()
-	})
-	return toggle
-}
-
 // declarePane declares one side of the window: its title and actions, the path,
 // the filter, the column headers and the room the list takes. Its slots go into
 // the side's own scratch, so the details painted after the page read the right
@@ -641,7 +623,7 @@ func (w *sftpWindow) declarePane(s *sftpWindowScratch) {
 			}
 			ui.Text(title).Bold().Color(theme.Foreground).Ellipsis().Grow(1)
 			if !local && sudoSFTPAvailable(&w.session, w.view) {
-				s.sudoMode = w.declareSudoToggle()
+				s.sudoMode = w.owner.declareSFTPSudoToggle(hitSFTPWindowSudoMode, w.view.sudo, 28)
 			}
 			treeHint := m.SFTPWindow.ShowDirectoryTree
 			if w.directoryTree[sideIndex(local)].enabled {

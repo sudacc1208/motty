@@ -691,6 +691,12 @@ func (state *State) clickSFTP(id gfx.ID) {
 		sftpPlaceBrowser{owner: state, session: session, view: view}.clickDirectoryPlace(id)
 		return
 	}
+	if id == hitSFTPPanelSudoMode {
+		if !view.local && session.hasServer() && view.worker != nil {
+			state.toggleSudoSFTP(session, view)
+		}
+		return
+	}
 	if id == hitSFTPCopyName {
 		if err := state.copySFTPNames(view.active()); err != nil {
 			state.showActionError(state.messages.SFTPWindow.Title, err.Error())

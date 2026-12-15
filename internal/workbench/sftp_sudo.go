@@ -12,10 +12,11 @@ import (
 var sudoSFTPHits = tree.Feature("sftp-sudo")
 
 var (
-	hitSudoSFTPPassword = tree.ID(sudoSFTPHits, "password")
-	hitSudoSFTPEnable   = tree.ID(sudoSFTPHits, "enable")
-	hitSudoSFTPCancel   = tree.ID(sudoSFTPHits, "cancel")
-	hitSudoSFTPDismiss  = tree.ID(sudoSFTPHits, "dismiss")
+	hitSFTPPanelSudoMode = tree.ID(sftpHits, "sudo-mode")
+	hitSudoSFTPPassword  = tree.ID(sudoSFTPHits, "password")
+	hitSudoSFTPEnable    = tree.ID(sudoSFTPHits, "enable")
+	hitSudoSFTPCancel    = tree.ID(sudoSFTPHits, "cancel")
+	hitSudoSFTPDismiss   = tree.ID(sudoSFTPHits, "dismiss")
 )
 
 type sudoSFTPDialog struct {
@@ -38,6 +39,22 @@ func sudoDialogBody(theme *base.Theme) float32 { return dialogRowHeight(theme) +
 
 func sudoSFTPAvailable(session *Session, view *sftpView) bool {
 	return !view.localOnly && session.host.System != sshconn.SystemWindows && session.host.Transfer != transferSCP
+}
+
+// Both file browsers show the current mode. A click requests a change through
+// toggleSudoSFTP, so the control stays off until authorization succeeds.
+func (state *State) declareSFTPSudoToggle(id gfx.ID, active bool, height float32) ui.Box {
+	theme, label := state.Theme(), state.messages.SFTPModeToggle
+	toggle := ui.ToggleBase(state.pageFlag(active), label).
+		Hit(id, label).Width(64).Height(height).Shrink(0).
+		PadX(8).Gap(4).Items(ui.Center).Radius(theme.Metrics.RadiusControl).Border(1, theme.Input)
+	if active {
+		toggle = toggle.Background(theme.Accent).Border(1, theme.Primary)
+	}
+	toggle.Children(func() {
+		ui.Text(label).FontSize(theme.Metrics.FontSizeS).Color(theme.Foreground).Ellipsis()
+	})
+	return toggle
 }
 
 func (state *State) toggleSudoSFTP(session *Session, view *sftpView) {
